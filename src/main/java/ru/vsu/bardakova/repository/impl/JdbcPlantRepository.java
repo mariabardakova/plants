@@ -14,15 +14,27 @@ import java.util.UUID;
 
 public class JdbcPlantRepository implements PlantRepository {
 
+    private static final String SQL_INSERT = "INSERT INTO plants (name, species, last_watered, watering_interval_days, id) VALUES (?, ?, ?, ?, ?)";
+
+    private static final String SQL_UPDATE = "UPDATE plants SET name=?, species=?, last_watered=?, watering_interval_days=? WHERE id=?";
+
+    private static final String SQL_DELETE_BY_ID = "DELETE FROM plants WHERE id = ?";
+
+    private static final String SQL_SELECT_BY_ID = "SELECT * FROM plants WHERE id = ?";
+
+    private static final String SQL_SELECT_ALL = "SELECT * FROM plants ORDER BY name";
+
+    private static final String SQL_SELECT_BY_NAME = "SELECT * FROM plants WHERE LOWER(name) = LOWER(?)";
+
+    private static final String SQL_SELECT_NEEDING_WATER = "SELECT * FROM plants WHERE last_watered IS NULL OR last_watered + watering_interval_days <= ?";
+
     @Override
     public void save(Plant plant) {
         if (plant == null) throw new RepositoryException("Нельзя сохранить пустое растение");
 
         boolean exists = findById(plant.getId()).isPresent();
 
-        String sql = exists
-                ? "UPDATE plants SET name=?, species=?, last_watered=?, watering_interval_days=? WHERE id=?"
-                : "INSERT INTO plants (name, species, last_watered, watering_interval_days, id) VALUES (?, ?, ?, ?, ?)";
+        String sql = exists ? SQL_UPDATE : SQL_INSERT;
 
         try (Connection conn = DataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -52,9 +64,8 @@ public class JdbcPlantRepository implements PlantRepository {
 
     @Override
     public void deleteById(UUID id) {
-        String sql = "DELETE FROM plants WHERE id = ?";
         try (Connection conn = DataSourceProvider.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(SQL_DELETE_BY_ID)) {
             ps.setObject(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -64,9 +75,8 @@ public class JdbcPlantRepository implements PlantRepository {
 
     @Override
     public Optional<Plant> findById(UUID id) {
-        String sql = "SELECT * FROM plants WHERE id = ?";
         try (Connection conn = DataSourceProvider.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(SQL_SELECT_BY_ID)) {
             ps.setObject(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -81,7 +91,7 @@ public class JdbcPlantRepository implements PlantRepository {
 
     @Override
     public List<Plant> findAll() {
-        return executeQuery("SELECT * FROM plants ORDER BY name");
+        return executeQuery(SQL_SELECT_ALL);
     }
 
     @Override
@@ -91,14 +101,12 @@ public class JdbcPlantRepository implements PlantRepository {
 
     @Override
     public List<Plant> findByName(String name) {
-        return executeQuery("SELECT * FROM plants WHERE LOWER(name) = LOWER(?)", name);
+        return executeQuery(SQL_SELECT_BY_NAME, name);
     }
 
     @Override
     public List<Plant> findNeedingWater(LocalDate today) {
-        return executeQuery(
-                "SELECT * FROM plants WHERE last_watered IS NULL OR last_watered + watering_interval_days <= ?",
-                Date.valueOf(today)
+        return executeQuery(SQL_SELECT_NEEDING_WATER, Date.valueOf(today)
         );
     }
 
