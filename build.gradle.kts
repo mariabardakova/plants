@@ -1,6 +1,8 @@
 plugins {
     id("java")
     id("application")
+    war
+    id("org.gretty") version "4.1.5"
 }
 
 group = "ru.vsu.bardakova"
@@ -16,6 +18,9 @@ dependencies {
     implementation("org.postgresql:postgresql:42.7.3")
     implementation("org.flywaydb:flyway-core:10.10.0")
     implementation("org.flywaydb:flyway-database-postgresql:10.10.0")
+    compileOnly("jakarta.servlet:jakarta.servlet-api:6.0.0")
+    implementation("jakarta.servlet.jsp.jstl:jakarta.servlet.jsp.jstl-api:3.0.0")
+    implementation("org.glassfish.web:jakarta.servlet.jsp.jstl:3.0.1")
 }
 
 application {
@@ -33,4 +38,10 @@ tasks.named<JavaExec>("run") {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+gretty {
+    servletContainer = "tomcat10"
+    contextPath = "/plants"
+    httpPort = 8080
 }
