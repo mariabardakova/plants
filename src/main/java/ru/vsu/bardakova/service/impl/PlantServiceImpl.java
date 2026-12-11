@@ -93,4 +93,12 @@ public class PlantServiceImpl implements PlantService {
         }
         return found.get(0);
     }
+
+    @Override
+    public List<Plant> findByName(String name) {
+        if (StringUtils.isNullOrBlank(name)) {
+            throw new ValidationException("Имя для поиска не может быть пустым");
+        }
+        return repository.findByName(name);
+    }
 }
