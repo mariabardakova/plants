@@ -5,9 +5,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import ru.vsu.bardakova.ex.ValidationException;
-import ru.vsu.bardakova.repository.impl.JdbcPlantRepository;
 import ru.vsu.bardakova.service.PlantService;
-import ru.vsu.bardakova.service.impl.PlantServiceImpl;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -18,8 +16,11 @@ public abstract class BaseServlet extends HttpServlet {
 
     @Override
     public void init(){
-        service = new PlantServiceImpl(new JdbcPlantRepository());
-
+        service = (PlantService) getServletContext()
+                .getAttribute(AppContextListener.PLANT_SERVICE_ATTR);
+        if (service == null){
+            throw new IllegalStateException("PlantService не найден в ServletContext");
+        }
     }
 
     protected void setUtf8(HttpServletResponse response) {
