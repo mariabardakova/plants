@@ -21,4 +21,6 @@ public interface PlantService {
 
     Plant getPlantByName(String name);
 
+    List<Plant> findByName(String name);
+
 }
