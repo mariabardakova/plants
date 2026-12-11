@@ -39,6 +39,7 @@
                             <td>
                                 <form method="POST" action="${pageContext.request.contextPath}/plants/water">
                                     <input type="hidden" name="id" value="${plant.id}">
+                                    <input type="hidden" name="returnTo" value="thirsty">
                                     <button type="submit">Полить</button>
                                 </form>
                             </td>

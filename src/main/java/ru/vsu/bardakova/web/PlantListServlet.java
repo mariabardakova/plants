@@ -2,39 +2,20 @@ package ru.vsu.bardakova.web;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import ru.vsu.bardakova.entity.Plant;
-import ru.vsu.bardakova.repository.impl.JdbcPlantRepository;
-import ru.vsu.bardakova.service.PlantService;
-import ru.vsu.bardakova.service.impl.PlantServiceImpl;
 
 import java.io.IOException;
-import java.util.List;
-
 
 @WebServlet("/plants")
-public class PlantListServlet extends HttpServlet {
-
-    private PlantService service;
-
-    @Override
-    public void init() {
-        service = new PlantServiceImpl(new JdbcPlantRepository());
-    }
+public class PlantListServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        response.setContentType("text/html; charset=UTF-8");
-        response.setCharacterEncoding("UTF-8");
-
-        List<Plant> plants = service.getAllPlants();
-
-        request.setAttribute("plants", plants);
-
+        setUtf8(response);
+        request.setAttribute("plants", service.getAllPlants());
         request.getRequestDispatcher("/WEB-INF/views/list.jsp").forward(request, response);
     }
 }

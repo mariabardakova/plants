@@ -58,7 +58,8 @@
     </c:choose>
     <p>
         <a href="${pageContext.request.contextPath}/plants/new">Добавить растение</a> |
-        <a href="${pageContext.request.contextPath}/plants/thirsty">Пора полить</a>
+        <a href="${pageContext.request.contextPath}/plants/thirsty">Пора полить</a> |
+        <a href="${pageContext.request.contextPath}/plants/search">Поиск</a>
     </p>
 </body>
 </html>
